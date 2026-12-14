@@ -1,0 +1,2028 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EventBuddy</title>
+<style>
+:root{
+  --bg:#16123a;--bg2:#1f1a4d;--card:#262058;--line:#3a3380;--text:#f1efff;--muted:#a9a3d9;
+  --amber:#ffb43a;--pink:#ff4f7b;--violet:#6c4cf5;--ok:#2fd08a;--bad:#ff6b6b;
+  --serif:'Noto Serif',Georgia,'Times New Roman',serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.45;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.hidden{display:none!important}
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:rgba(22,18,58,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo .mark{width:38px;height:38px;border-radius:11px;background:var(--violet);display:grid;place-items:center;border:2px solid var(--pink)}
+.logo b{font-family:var(--serif);font-size:22px;letter-spacing:.2px}
+.nav{display:flex;gap:6px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.nav a,.pill{padding:8px 14px;border-radius:999px;text-decoration:none;font-size:14px;border:1px solid transparent;cursor:pointer;background:none;color:var(--text)}
+.nav a:hover{background:var(--bg2)}
+.nav a.on{background:var(--violet)}
+.pill{border-color:var(--line);background:var(--bg2)}
+.badge-n{background:var(--pink);border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+/* hero chat */
+.hero{background:linear-gradient(135deg,#2a2370,#1f1a4d);border:1px solid var(--line);border-radius:20px;padding:22px}
+.hero h1{font-family:var(--serif);font-size:clamp(22px,3.4vw,32px);margin:0 0 4px}
+.hero p.sub{margin:0 0 14px;color:var(--muted)}
+#chatlog{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:200px;overflow:auto}
+.msg{max-width:86%;padding:9px 14px;border-radius:16px;font-size:14.5px}
+.msg.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--pink);align-self:flex-end;border-bottom-right-radius:4px}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;background:#120f31;border:1px solid var(--line);border-radius:999px;padding:12px 18px;outline:none}
+.ask input:focus{border-color:var(--amber)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--violet);background:rgba(108,76,245,.14);color:#dcd6ff;border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer}
+.chip:hover{background:rgba(108,76,245,.35)}
+.chip.on{background:var(--amber);border-color:var(--amber);color:#2b1d00;font-weight:600}
+/* buttons */
+.btn{border:0;border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:600;background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn.primary{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#2b1d00}
+.btn.ghost{background:none}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.danger{background:none;border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* tabs & filters */
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 12px}
+.tabs{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;padding:8px 20px;border-radius:999px;cursor:pointer;color:var(--muted);font-weight:600}
+.tabs button.on{background:var(--violet);color:#fff}
+.sel{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13.5px}
+.sel option{background:#1f1a4d}
+.count{color:var(--muted);font-size:14px;margin-left:auto}
+.frow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.poster{height:132px;position:relative;display:grid;place-items:center;font-size:52px;background-size:cover;background-position:center}
+.poster .tag{position:absolute;top:10px;left:10px;font-size:11px;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:999px}
+.poster .dist{position:absolute;top:10px;right:10px;font-size:11px;background:var(--amber);color:#2b1d00;font-weight:700;padding:3px 9px;border-radius:999px}
+.cb{padding:14px;display:flex;flex-direction:column;gap:5px;flex:1}
+.cb h3{margin:0;font-size:16.5px;font-family:var(--serif)}
+.meta{margin:0;font-size:13px;color:var(--muted)}
+.crow{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px}
+.price{font-weight:700;color:var(--amber)}
+.low{color:var(--pink);font-size:12px;font-weight:600}
+.empty{padding:50px 10px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
+/* modal */
+.wrap{position:fixed;inset:0;background:rgba(8,6,28,.72);z-index:50;display:grid;place-items:center;padding:14px;overflow:auto}
+.modal{background:#1b1645;border:1px solid var(--line);border-radius:20px;width:100%;max-width:520px;padding:22px;max-height:calc(100vh - 28px);overflow:auto;color:var(--text)}
+.modal.wide{max-width:680px}
+.modal h2{font-family:var(--serif);margin:0 0 4px;font-size:21px}
+.steps{display:flex;gap:6px;margin:12px 0 16px}
+.steps span{flex:1;text-align:center;font-size:12px;padding:6px 2px;border-radius:8px;background:var(--bg2);color:var(--muted)}
+.steps span.on{background:var(--violet);color:#fff}
+.steps span.done{background:rgba(47,208,138,.18);color:var(--ok)}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:12.5px;color:var(--muted)}
+.field input,.field select,.field textarea{background:#120f31;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--amber)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--bad);font-size:13.5px;margin:6px 0;min-height:0}
+.ok{color:var(--ok)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0 14px;font-size:14px}
+.sum .r{display:flex;justify-content:space-between;padding:2px 0}
+.sum .t{font-weight:700;font-size:17px;color:var(--amber);border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px}
+.mtabs{display:flex;gap:6px;margin-bottom:12px}
+.mtabs button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-size:13.5px}
+.mtabs button.on{border-color:var(--amber);background:rgba(255,180,58,.14);color:var(--amber)}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+.spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--amber);border-radius:50%;animation:sp .8s linear infinite;margin:30px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.otp{letter-spacing:10px;text-align:center;font-size:22px}
+/* ticket */
+.ticket{background:#fff;color:#1b1645;border-radius:18px;overflow:hidden;max-width:360px;margin:0 auto}
+.ticket .th{background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;padding:16px}
+.ticket .th h3{margin:0;font-family:var(--serif);font-size:19px}
+.ticket .th p{margin:3px 0 0;font-size:13px;opacity:.92}
+.ticket .tb{padding:16px;text-align:center}
+.ticket .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:1.5px;margin-top:8px}
+.ticket .row{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;text-align:left}
+.ticket .row span:first-child{color:#756fae}
+.ticket .stamp{margin-top:10px;font-weight:700;font-size:13px;padding:5px;border-radius:8px}
+.st-ok{background:#d9f7e9;color:#0b7a4a}.st-used{background:#fff1d1;color:#8a5a00}.st-x{background:#ffe0e0;color:#b32a2a}
+.ticket svg{border:1px solid #ece9ff;border-radius:10px}
+.orders{display:grid;gap:12px}
+.order{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.order .info{flex:1;min-width:200px}
+.order h3{margin:0;font-family:var(--serif);font-size:16px}
+.stat{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;display:inline-block}
+/* toast */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--amber);color:#2b1d00;padding:10px 18px;border-radius:999px;font-weight:600;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+/* ADMIN */
+.admin{display:grid;grid-template-columns:220px 1fr;min-height:100vh;background:#f5f4fb;color:#1b1645}
+.admin aside{background:#2a2370;color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.admin aside .brand{font-family:var(--serif);font-size:19px;padding:6px 10px 16px}
+.admin aside .brand small{display:block;font-family:var(--sans);font-size:11px;opacity:.7}
+.admin aside a{color:#e6e2ff;text-decoration:none;padding:9px 12px;border-radius:9px;font-size:14px}
+.admin aside a:hover{background:rgba(255,255,255,.1)}
+.admin aside a.on{background:#fff;color:#2a2370;font-weight:600}
+.admin aside .sp{flex:1}
+.admin .content{padding:26px;overflow:auto;min-width:0}
+.admin h1{font-family:var(--serif);margin:0 0 4px;font-size:26px}
+.admin .lead{color:#6d68a0;margin:0 0 20px;font-size:14px}
+.admin .btn{background:#fff;border-color:#d8d4f2;color:#2a2370}
+.admin .btn.primary{background:var(--violet);border-color:var(--violet);color:#fff}
+.admin .btn.danger{color:#c62c2c;border-color:#e9a3a3;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid #e4e1f6;border-radius:14px;padding:14px}
+.kpi b{font-size:24px;display:block;font-family:var(--serif)}
+.kpi span{font-size:12.5px;color:#6d68a0}
+.panel{background:#fff;border:1px solid #e4e1f6;border-radius:14px;padding:16px;margin-bottom:16px}
+.panel h3{margin:0 0 10px;font-size:15px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:#6d68a0;font-weight:600;font-size:12px;padding:8px;border-bottom:1px solid #e4e1f6;white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #f0eefb;vertical-align:middle}
+.tw{overflow:auto}
+.tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.admin input.in,.admin select.in{border:1px solid #d8d4f2;border-radius:10px;padding:9px 12px;background:#fff;color:#1b1645}
+.tag2{font-size:11.5px;padding:2px 9px;border-radius:999px;background:#ece9ff;color:#4a3fb5;font-weight:600}
+.s-ok{background:#d9f7e9;color:#0b7a4a}.s-x{background:#ffe0e0;color:#b32a2a}.s-u{background:#fff1d1;color:#8a5a00}
+.admin .wrap{color:#fff}
+.admin .field input,.admin .field select,.admin .field textarea{background:#120f31}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;width:100%;max-width:380px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.fgrid .full{grid-column:1/-1}
+.res{padding:14px;border-radius:12px;margin-top:12px;font-weight:600}
+.res.good{background:#d9f7e9;color:#0b7a4a}.res.warn{background:#fff1d1;color:#8a5a00}.res.bad{background:#ffe0e0;color:#b32a2a}
+@media(max-width:820px){
+  .admin{grid-template-columns:1fr}
+  .admin aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:2px}
+  .admin aside .brand{width:100%;padding-bottom:6px}.admin aside .sp{display:none}
+  .two-col{grid-template-columns:1fr}.admin .content{padding:16px}
+  .nav{margin-left:0}
+  .fgrid{grid-template-columns:1fr}
+}
+@media print{
+  body *{visibility:hidden}
+  .ticket,.ticket *{visibility:visible}
+  .wrap{position:static;background:none;display:block;padding:0}
+  .modal{border:0;background:none}
+  .ticket{position:absolute;left:0;top:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>var __M={},__C={};function __req(n){n=n.replace(/\.js$/,'');if(__C[n])return __C[n].exports;var m={exports:{}};__C[n]=m;__M[n](m,m.exports,__req);return m.exports}
+__M['./QRErrorCorrectLevel']=function(module,exports,require){module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+__M['./QRPolynomial']=function(module,exports,require){var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+__M['./QRMaskPattern']=function(module,exports,require){module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+__M['./QRMode']=function(module,exports,require){module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+__M['./QRUtil']=function(module,exports,require){var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+__M['./QRMath']=function(module,exports,require){var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+__M['./QR8bitByte']=function(module,exports,require){var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+__M['./index']=function(module,exports,require){//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+__M['./QRBitBuffer']=function(module,exports,require){function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+__M['./QRRSBlock']=function(module,exports,require){var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+window.QRCodeLib=__req('./index');</script>
+<script>
+/* ================= DATA ================= */
+const KEY='eventbuddy_v1';
+const CITIES={
+  Hyderabad:[17.385,78.4867],Mumbai:[19.076,72.8777],Delhi:[28.6139,77.209],
+  Bengaluru:[12.9716,77.5946],Chennai:[13.0827,80.2707],Kolkata:[22.5726,88.3639],Pune:[18.5204,73.8567]
+};
+const CATS=['Music','Comedy','Tech','Sports','Food','Art','Workshop','Festival'];
+const CAT_STYLE={
+  Music:['#7b2ff7','#f107a3','🎵'],Comedy:['#f7971e','#ff4f7b','🎤'],Tech:['#0f9bff','#6c4cf5','💻'],
+  Sports:['#11998e','#38ef7d','🏏'],Food:['#ff512f','#f09819','🍜'],Art:['#c471f5','#fa71cd','🎨'],
+  Workshop:['#5b86e5','#36d1dc','🛠️'],Festival:['#ee0979','#ff6a00','🎪'],Movie:['#41295a','#2f0743','🎬']
+};
+const BANKS=['State Bank of India','HDFC Bank','ICICI Bank','Axis Bank','Kotak Mahindra Bank','Test Bank (always fails)'];
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+Math.random().toString(36).slice(2,9);
+const inr=n=>n>0?'₹'+Number(n).toLocaleString('en-IN'):'Free';
+const day0=(off=0,h=0,m=0)=>{const d=new Date();d.setDate(d.getDate()+off);d.setHours(h,m,0,0);return d.toISOString()};
+const fmtWhen=iso=>new Date(iso).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const fmtDate=iso=>new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const toLocalInput=iso=>{const d=new Date(iso),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+function hav(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function code8(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<8;i++)s+=a[Math.floor(Math.random()*a.length)];return 'EB-'+s}
+
+function seed(){
+  const E=[],M=[],S=[],O=[];
+  const ev=(title,cat,city,venue,off,h,price,cap,sold,desc)=>{const c=CITIES[city];E.push({id:uid('e'),title,category:cat,city,venue,lat:c[0]+(Math.random()-.5)*.08,lng:c[1]+(Math.random()-.5)*.08,start:day0(off,h),price,capacity:cap,sold,emoji:CAT_STYLE[cat][2],image:'',desc})};
+  ev('Sunset Indie Music Night','Music','Hyderabad','Hitech Lawns',2,19,499,300,120,'Live indie bands, food trucks and a golden-hour open-air stage.');
+  ev('Inter-University Cricket Cup Final','Sports','Hyderabad','Gachibowli Stadium',4,15,150,800,310,'The grand final of the inter-university T20 championship.');
+  ev('Startup Pitch Day','Tech','Hyderabad','T-Hub Auditorium',3,10,0,200,95,'Ten student startups pitch to angel investors. Networking lunch included.');
+  ev('Stand-up Saturday','Comedy','Hyderabad','Laugh Lounge',5,20,350,120,60,'Five comedians, one stage, zero filters.');
+  ev('Weekend Pottery Workshop','Workshop','Hyderabad','Clay Studio, Jubilee Hills',6,11,450,25,10,'Learn wheel-throwing basics and take your pot home.');
+  ev('Bollywood Unplugged','Music','Mumbai','Bandra Amphitheatre',1,20,799,400,180,'Classic Bollywood hits reimagined acoustic.');
+  ev('Street Food Carnival','Food','Mumbai','Juhu Grounds',6,12,100,1500,420,'60+ stalls from across India. Entry fee, bring your appetite.');
+  ev('Kala Ghoda Art Walk','Art','Mumbai','Kala Ghoda',2,16,0,150,40,'A guided evening walk through galleries and street installations.');
+  ev('Comedy Cellar Delhi','Comedy','Delhi','Hauz Khas Social',3,21,600,100,70,'Headliner night with surprise guests.');
+  ev('AI & Data Summit','Tech','Delhi','Pragati Maidan Hall 4',9,9,1200,500,210,'Talks and hands-on labs on applied machine learning.');
+  ev('Bengaluru Tech Meetup','Tech','Bengaluru','Koramangala Hub',2,18,0,150,88,'Lightning talks on cloud, web and open source.');
+  ev('Indie Rock Fest','Festival','Bengaluru','Palace Grounds',7,16,999,60,60,'Two stages, eleven bands, one muddy field.');
+  ev('Carnatic Fusion Concert','Music','Chennai','Music Academy',3,18,350,350,150,'Classical ragas meet jazz and electronica.');
+  ev('Marina Beach Marathon','Sports','Chennai','Marina Beach',8,5,250,2000,900,'5K, 10K and half marathon along the iconic beach.');
+  ev('Poetry & Books Evening','Art','Kolkata','College Street Café',2,17,0,80,30,'Open readings, book swaps and chai.');
+  ev('Open Mic Night','Comedy','Pune','Cafe Mocha, Koregaon Park',1,19,0,90,35,'Sign up on the spot or just come and cheer.');
+  ev('Photography Masterclass','Workshop','Pune','Studio 9',5,10,600,30,12,'Composition, light and editing with a pro.');
+  const wk=(()=>{const d=new Date().getDay();return d===6?0:d===0?0:6-d})();
+  ev('Free Sunday Jam Session','Music','Hyderabad','Lamakaan Open Stage',wk+1,17,0,150,40,'Open jam: bring an instrument or just listen. Free entry.');
+  ev('Sufi Evenings by the Lake','Music','Hyderabad','Hussain Sagar Lakefront',wk,18,0,250,90,'An evening of Sufi music. Free, first come first served.');
+  ev('Acoustic Saturday Nights','Music','Mumbai','Carter Road Promenade',wk,19,0,200,60,'Buskers and bands on the promenade.');
+  const mv=(title,genre,lang,dur,rating,emoji,desc)=>{const m={id:uid('m'),title,genre,lang,duration:dur,rating,emoji,poster:'',desc};M.push(m);return m};
+  mv('Midnight Express','Thriller','Hindi',138,'UA','🚆','A train, a missing passenger and one long night.');
+  mv('Tales of the Tamarind','Drama','Telugu',142,'U','🌳','Three generations, one old house, one family secret.');
+  mv('Orbit Zero','Sci-Fi','English',151,'UA','🚀','A crew drifting at the edge of the solar system must choose.');
+  mv('Chhota Dhamaka','Comedy','Hindi',124,'U','💥','A small-town wedding goes gloriously wrong.');
+  mv('The Last Lighthouse','Mystery','English',117,'UA','🗼','A keeper, a storm and a message in a bottle.');
+  mv('Kaveri Calling','Romance','Tamil',130,'U','🌊','Two strangers, one river, one long phone call.');
+  const cin=['Starlight Cinemas','Galaxy Multiplex'];
+  Object.keys(CITIES).forEach(city=>{
+    const c=CITIES[city];
+    cin.forEach((name,ci)=>{
+      const lat=c[0]+(ci?.03:-.03),lng=c[1]+(ci?-.02:.04);
+      M.forEach((m,mi)=>{
+        if((mi+ci)%2===0){
+          [[1,18,30],[2,21,0]].forEach(([off,h,mm],k)=>S.push({id:uid('s'),movieId:m.id,cinema:name+(ci?' – '+city:' – '+city),city,lat,lng,time:day0(off+(mi%2),k?h:h-3+ci,mm),price:180+ci*80+(k?40:0),capacity:90,sold:Math.floor(Math.random()*50)}))
+        }
+      });
+    });
+  });
+  // seeded orders over the last week
+  const names=['Aarav Sharma','Diya Reddy','Kabir Khan','Ishita Nair','Rohan Mehta','Sneha Iyer','Vikram Singh','Ananya Das','Arjun Rao'];
+  const pool=E.filter(e=>e.price>0);
+  for(let i=0;i<9;i++){
+    const e=pool[(i*3)%pool.length],q=1+i%3,created=new Date();created.setDate(created.getDate()-(6-Math.floor(i*.7)));created.setHours(10+i,15);
+    const o={id:uid('o'),code:code8(),kind:'event',itemId:e.id,title:e.title,venue:e.venue+', '+e.city,when:e.start,qty:q,amount:q*e.price,method:['Card','UPI','Net banking'][i%3],status:i===4?'CANCELLED':'CONFIRMED',checkedIn:false,created:created.toISOString(),name:names[i],email:names[i].split(' ')[0].toLowerCase()+'@example.com',client:'seed'};
+    if(o.status==='CANCELLED')o.refund=o.amount;
+    O.push(o);
+  }
+  return {events:E,movies:M,showtimes:S,orders:O,settings:{pin:'admin123'}};
+}
+function load(){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&d.events)return d}}catch(e){}return seed()}
+let DB=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+save();
+let CLIENT;try{CLIENT=localStorage.getItem('eb_client')||uid('c');localStorage.setItem('eb_client',CLIENT)}catch(e){CLIENT=uid('c')}
+let LOC;try{LOC=JSON.parse(localStorage.getItem('eb_loc'))}catch(e){}
+if(!LOC||!LOC.city)LOC={city:'Hyderabad',lat:CITIES.Hyderabad[0],lng:CITIES.Hyderabad[1],src:'city'};
+function saveLoc(){try{localStorage.setItem('eb_loc',JSON.stringify(LOC))}catch(e){}}
+const isAdmin=()=>{try{return sessionStorage.getItem('eb_admin')==='1'}catch(e){return window.__adm===1}};
+const setAdmin=v=>{try{sessionStorage.setItem('eb_admin',v?'1':'0')}catch(e){window.__adm=v?1:0}};
+
+/* ================= HELPERS ================= */
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+const dist=o=>hav(LOC.lat,LOC.lng,o.lat,o.lng);
+const fmtKm=k=>k<10?k.toFixed(1)+' km':Math.round(k)+' km';
+const remaining=x=>Math.max(0,x.capacity-x.sold);
+const upcoming=iso=>new Date(iso)>new Date();
+function grad(cat){const s=CAT_STYLE[cat]||CAT_STYLE.Movie;return `linear-gradient(135deg,${s[0]},${s[1]})`}
+function posterStyle(o,cat){return o&&(o.image||o.poster)?`background-image:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.15)),url('${esc(o.image||o.poster)}')`:`background:${grad(cat)}`}
+function weekend(){const n=new Date(),d=n.getDay(),s=new Date(n.getFullYear(),n.getMonth(),n.getDate());const st=new Date(s);if(d>=1&&d<=5)st.setDate(s.getDate()+(6-d));const en=new Date(st);en.setHours(23,59,59,999);if(en.getDay()===6)en.setDate(en.getDate()+1);return[st,en]}
+function whenOk(iso,w){if(!w||w==='any')return true;const d=new Date(iso),n=new Date(),s=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  if(w==='today')return d>=s&&d<new Date(s.getTime()+864e5);
+  if(w==='tomorrow')return d>=new Date(s.getTime()+864e5)&&d<new Date(s.getTime()+2*864e5);
+  if(w==='weekend'){const[a,b]=weekend();return d>=a&&d<=b}
+  if(w==='week')return d<new Date(s.getTime()+7*864e5);return true}
+const WHEN_LABEL={any:'Any time',today:'Today',tomorrow:'Tomorrow',weekend:'This weekend',week:'Next 7 days'};
+
+/* modal */
+let lockModal=false;
+function openModal(html,cls=''){closeModal(true);const w=document.createElement('div');w.className='wrap';w.id='modalwrap';w.innerHTML=`<div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div>`;w.addEventListener('mousedown',e=>{if(e.target===w&&!lockModal)closeModal()});document.body.appendChild(w)}
+function setModal(html){const m=$('#modalwrap .modal');if(m)m.innerHTML=html;else openModal(html)}
+function closeModal(force){if(lockModal&&!force)return;const w=$('#modalwrap');if(w)w.remove()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* QR */
+function qrSvg(text,px=200){const q=new QRCodeLib(-1,1);q.addData(text);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+3},${r+3}h1v1h-1z`;return `<svg viewBox="0 0 ${n+6} ${n+6}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="Ticket QR code"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#111"/></svg>`}
+
+/* ================= SHELL / ROUTER ================= */
+const handlers={};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const f=handlers[a.dataset.act];if(f){e.preventDefault();f(a.dataset,a,e)}});
+document.addEventListener('change',e=>{const a=e.target.closest('[data-chg]');if(a&&handlers[a.dataset.chg])handlers[a.dataset.chg](a.dataset,a,e)});
+handlers.closeModal=()=>closeModal();
+
+function myOrders(){return DB.orders.filter(o=>o.client===CLIENT).sort((a,b)=>b.created.localeCompare(a.created))}
+function header(active){
+  const n=myOrders().filter(o=>o.status==='CONFIRMED').length;
+  return `<header class="top"><div class="in">
+    <a class="logo" href="#/"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2.5 2.5 0 0 0 0-5V7z" fill="#ffb43a"/><rect x="8" y="8" width="8" height="8" rx="1" fill="#2a2370"/></svg></span><b>EventBuddy</b></a>
+    <nav class="nav"><a href="#/" class="${active==='home'?'on':''}">Discover</a>
+      <a href="#/tickets" class="${active==='tickets'?'on':''}">My tickets${n?`<span class="badge-n">${n}</span>`:''}</a>
+      <button class="pill" data-act="loc">📍 ${esc(LOC.city)}</button>
+      <a href="#/admin">Admin</a></nav></div></header>`;
+}
+function route(){
+  closeModal(true);
+  const h=location.hash||'#/';
+  if(h.startsWith('#/admin'))return renderAdmin(h.split('/')[2]||'dashboard');
+  if(h.startsWith('#/tickets'))return renderTickets();
+  renderHome();
+}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+
+/* ================= DISCOVER ================= */
+const DEFF=()=>({tab:'events',q:'',cat:'All',free:false,within:null,when:'any',sort:'nearest',maxPrice:null});
+let F=DEFF(),CHAT=[{who:'bot',text:`Hi! I'm EventBuddy. Ask me for events or movies near you in plain English, or tap a suggestion.`}];
+function say(who,text){CHAT.push({who,text});if(CHAT.length>12)CHAT.shift();renderChat()}
+function renderChat(){const l=$('#chatlog');if(l){l.innerHTML=CHAT.slice(-4).map(m=>`<div class="msg ${m.who}">${esc(m.text)}</div>`).join('');l.scrollTop=l.scrollHeight}}
+
+function getEvents(f){
+  let r=DB.events.filter(e=>upcoming(e.start)).map(e=>({e,d:dist(e)}));
+  if(f.cat!=='All')r=r.filter(x=>x.e.category===f.cat);
+  if(f.free)r=r.filter(x=>x.e.price===0);
+  if(f.maxPrice!=null)r=r.filter(x=>x.e.price<=f.maxPrice);
+  if(f.within)r=r.filter(x=>x.d<=f.within);
+  r=r.filter(x=>whenOk(x.e.start,f.when));
+  if(f.q){const q=f.q.toLowerCase();r=r.filter(x=>(x.e.title+' '+x.e.category+' '+x.e.venue+' '+x.e.city+' '+x.e.desc).toLowerCase().includes(q))}
+  r.sort(f.sort==='soon'?(a,b)=>a.e.start.localeCompare(b.e.start):f.sort==='price'?(a,b)=>a.e.price-b.e.price:(a,b)=>a.d-b.d);
+  return r;
+}
+function getMovies(f){
+  const out=[];
+  DB.movies.forEach(m=>{
+    let sh=DB.showtimes.filter(s=>s.movieId===m.id&&upcoming(s.time)&&remaining(s)>0).map(s=>({s,d:dist(s)}));
+    if(f.within)sh=sh.filter(x=>x.d<=f.within);
+    sh=sh.filter(x=>whenOk(x.s.time,f.when));
+    if(f.maxPrice!=null)sh=sh.filter(x=>x.s.price<=f.maxPrice);
+    if(f.q){const q=f.q.toLowerCase();if(!(m.title+' '+m.genre+' '+m.lang).toLowerCase().includes(q))return}
+    if(!sh.length)return;
+    sh.sort((a,b)=>a.d-b.d||a.s.time.localeCompare(b.s.time));
+    out.push({m,n:sh.length,near:sh[0],min:Math.min(...sh.map(x=>x.s.price))});
+  });
+  out.sort(f.sort==='price'?(a,b)=>a.min-b.min:f.sort==='soon'?(a,b)=>a.near.s.time.localeCompare(b.near.s.time):(a,b)=>a.near.d-b.near.d);
+  return out;
+}
+function eventCard(x){
+  const e=x.e,left=remaining(e),out=left<=0;
+  return `<article class="card"><div class="poster" style="${posterStyle(e,e.category)}">${e.image?'':esc(e.emoji||CAT_STYLE[e.category]?.[2]||'🎟️')}<span class="tag">${esc(e.category)}</span><span class="dist">${fmtKm(x.d)}</span></div>
+  <div class="cb"><h3>${esc(e.title)}</h3><p class="meta">📅 ${fmtWhen(e.start)}</p><p class="meta">📍 ${esc(e.venue)}, ${esc(e.city)}</p>
+  ${!out&&left<=10?`<span class="low">Only ${left} left</span>`:''}
+  <div class="crow"><span class="price">${inr(e.price)}</span>${out?'<button class="btn sm" disabled>Sold out</button>':`<button class="btn primary sm" data-act="book" data-id="${e.id}">${e.price?'Book':'Get ticket'}</button>`}</div></div></article>`;
+}
+function movieCard(x){
+  const m=x.m,s=x.near.s;
+  return `<article class="card"><div class="poster" style="${posterStyle(m,'Movie')}">${m.poster?'':esc(m.emoji||'🎬')}<span class="tag">${esc(m.genre)} · ${esc(m.lang)}</span><span class="dist">${fmtKm(x.near.d)}</span></div>
+  <div class="cb"><h3>${esc(m.title)}</h3><p class="meta">${esc(m.rating)} · ${Math.floor(m.duration/60)}h ${m.duration%60}m</p>
+  <p class="meta">🎞️ Next: ${esc(s.cinema)} · ${fmtWhen(s.time)}</p>
+  <div class="crow"><span class="price">from ${inr(x.min)}</span><button class="btn primary sm" data-act="shows" data-id="${m.id}">${x.n} shows</button></div></div></article>`;
+}
+function renderHome(){
+  $('#app').innerHTML=header('home')+`<main>
+  <section class="hero"><h1>What are you looking for, near ${esc(LOC.city)}?</h1>
+  <p class="sub">Ask once. See what is near you and book in the same chat.</p>
+  <div id="chatlog"></div>
+  <form class="ask" id="askform"><input id="askin" placeholder="Try “free music events this weekend”" autocomplete="off" aria-label="Ask EventBuddy"><button class="btn primary">Ask</button></form>
+  <div class="chips">${['events near me','free music events this weekend','movies now playing','events within 50 km','cancel my ticket'].map(s=>`<button class="chip" data-act="suggest" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div></section>
+  <div class="bar"><div class="tabs"><button data-act="tab" data-t="events" id="tabE">Events</button><button data-act="tab" data-t="movies" id="tabM">Movies</button></div>
+   <input class="sel" id="qin" placeholder="Search…" style="min-width:150px" aria-label="Search">
+   <span class="count" id="count"></span></div>
+  <div class="frow" id="filters"></div><div class="grid" id="results"></div></main>`;
+  $('#askform').onsubmit=e=>{e.preventDefault();const i=$('#askin');const v=i.value;i.value='';ask(v)};
+  $('#qin').value=F.q;$('#qin').oninput=e=>{F.q=e.target.value;updateResults()};
+  renderChat();
+  updateResults();
+}
+function updateResults(){
+  if(!$('#results'))return;
+  $('#tabE').classList.toggle('on',F.tab==='events');$('#tabM').classList.toggle('on',F.tab==='movies');
+  const sel=(id,opts,val)=>`<select class="sel" data-chg="${id}" aria-label="${id}">${opts.map(([v,l])=>`<option value="${v}" ${String(v)===String(val)?'selected':''}>${l}</option>`).join('')}</select>`;
+  $('#filters').innerHTML=(F.tab==='events'?['All',...CATS].map(c=>`<button class="chip ${F.cat===c?'on':''}" data-act="cat" data-c="${c}">${c}</button>`).join(''):'')+
+   (F.tab==='events'?`<button class="chip ${F.free?'on':''}" data-act="free">Free only</button>`:'')+
+   sel('fwhen',Object.entries(WHEN_LABEL),F.when)+
+   sel('fwithin',[['','Any distance'],[5,'Within 5 km'],[10,'Within 10 km'],[25,'Within 25 km'],[50,'Within 50 km'],[100,'Within 100 km']],F.within||'')+
+   sel('fsort',[['nearest','Closest first'],['soon','Soonest'],['price','Cheapest']],F.sort)+
+   (F.maxPrice!=null?`<button class="chip on" data-act="clrprice">Under ₹${F.maxPrice} ✕</button>`:'');
+  const list=F.tab==='events'?getEvents(F):getMovies(F);
+  $('#count').textContent=`${list.length} ${F.tab==='events'?'event':'movie'}${list.length===1?'':'s'}`;
+  $('#results').innerHTML=list.length?list.map(F.tab==='events'?eventCard:movieCard).join(''):`<div class="empty" style="grid-column:1/-1">Nothing matches right now.<br>Try a wider distance or <a href="#" data-act="resetF" style="color:var(--amber)">clear filters</a>.</div>`;
+  const q=$('#qin');if(q&&document.activeElement!==q)q.value=F.q;
+}
+handlers.tab=d=>{F.tab=d.t;F.cat='All';updateResults()};
+handlers.cat=d=>{F.cat=d.c;updateResults()};
+handlers.free=()=>{F.free=!F.free;updateResults()};
+handlers.clrprice=()=>{F.maxPrice=null;updateResults()};
+handlers.resetF=()=>{F=DEFF();updateResults()};
+handlers.fwhen=(d,a)=>{F.when=a.value;updateResults()};
+handlers.fwithin=(d,a)=>{F.within=a.value?+a.value:null;updateResults()};
+handlers.fsort=(d,a)=>{F.sort=a.value;updateResults()};
+handlers.suggest=d=>ask(d.t);
+handlers.loc=()=>{
+  openModal(`<h2>Your location</h2><p class="meta" style="margin:4px 0 14px">Events and cinemas are sorted by distance from here.</p>
+  <button class="btn amber" data-act="geo" style="width:100%;margin-bottom:12px">📡 Use my current location</button>
+  <div class="field"><label>Or pick a city</label><select id="citysel">${Object.keys(CITIES).map(c=>`<option ${c===LOC.city&&LOC.src==='city'?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="actions"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn primary" data-act="setcity">Save</button></div>`)};
+handlers.setcity=()=>{const c=$('#citysel').value;LOC={city:c,lat:CITIES[c][0],lng:CITIES[c][1],src:'city'};saveLoc();closeModal();route()};
+handlers.geo=()=>{
+  if(!navigator.geolocation){toast('Location is not available in this browser');return}
+  toast('Finding you…');
+  navigator.geolocation.getCurrentPosition(p=>{
+    let best=null,bd=1e9;for(const[c,v]of Object.entries(CITIES)){const d=hav(p.coords.latitude,p.coords.longitude,v[0],v[1]);if(d<bd){bd=d;best=c}}
+    LOC={city:bd<80?best:'Near you',lat:p.coords.latitude,lng:p.coords.longitude,src:'gps'};saveLoc();closeModal();route();toast('Location updated')
+  },()=>toast('Could not get location. Pick a city instead.'),{timeout:8000});
+};
+
+/* chat parser */
+function ask(text){
+  const raw=(text||'').trim();if(!raw)return;
+  say('me',raw);const t=raw.toLowerCase();
+  if(/\b(my tickets?|my bookings?|cancel|refund)\b/.test(t)){say('bot','Opening your tickets. Cancel any booking there and the seats are released and refunded.');setTimeout(()=>location.hash='#/tickets',500);return}
+  if(/\badmin\b/.test(t)){say('bot','Opening the admin panel…');setTimeout(()=>location.hash='#/admin',400);return}
+  const f=DEFF();let hit=false;
+  if(/movie|film|cinema|now playing|showtime/.test(t)){f.tab='movies';hit=true}
+  const cm=[['Music',/music|concert|gig|band/],['Comedy',/comedy|stand-?up|laugh/],['Tech',/\btech|startup|hackathon|\bai\b|coding/],['Sports',/sport|cricket|match|marathon|football/],['Food',/food|foodie/],['Art',/\bart\b|exhibition|poetry|books?\b/],['Workshop',/workshop|class(es)?\b|learn/],['Festival',/festival|\bfest\b/]];
+  if(f.tab==='events')for(const[c,re]of cm)if(re.test(t)){f.cat=c;hit=true;break}
+  if(/\bfree\b/.test(t)){f.free=true;hit=true}
+  if(/today|tonight/.test(t)){f.when='today';hit=true}else if(/tomorrow/.test(t)){f.when='tomorrow';hit=true}else if(/weekend/.test(t)){f.when='weekend';hit=true}else if(/this week|next 7|next week/.test(t)){f.when='week';hit=true}
+  const w=t.match(/(\d+)\s*(km|kilomet)/);if(w){f.within=+w[1];hit=true}
+  const p=t.match(/(?:under|below|less than|cheaper than|max)\s*(?:rs\.?|₹|inr)?\s*(\d+)(?!\s*km)/);if(p){f.maxPrice=+p[1];hit=true}
+  if(/cheap/.test(t)){f.sort='price';hit=true}else if(/soon|earliest|upcoming/.test(t)){f.sort='soon';hit=true}
+  if(/near|nearby|closest|around/.test(t))hit=true;
+  if(!hit){const stop=new Set('events event show me find any what whats is are the a an in on for there happening nearby now hello hi hey please i want to see looking'.split(' '));const left=t.replace(/[^\w\s]/g,' ').split(/\s+/).filter(x=>x&&!stop.has(x));if(left.length)f.q=left.join(' ')}
+  F=f;
+  const n=(f.tab==='events'?getEvents(f):getMovies(f)).length;
+  const bits=[f.free?'free ':'',f.cat!=='All'?f.cat.toLowerCase()+' ':'',f.tab].join('');
+  let r=n?`Found ${n} ${bits}${f.q?` matching “${f.q}”`:''}${f.when!=='any'?' · '+WHEN_LABEL[f.when].toLowerCase():''}${f.within?` · within ${f.within} km`:''}${f.maxPrice!=null?` · under ₹${f.maxPrice}`:''}. ${f.sort==='nearest'?`Closest to ${LOC.city} first.`:''} Tap Book to get tickets.`
+    :`I couldn't find ${bits}${f.q?` matching “${f.q}”`:''} with those filters. Try a wider distance or ask “events near me”.`;
+  say('bot',r);updateResults();
+}
+
+/* ================= BOOKING ================= */
+let B=null;
+function unitPrice(){return B.kind==='event'?B.item.price:B.show.price}
+function stock(){return B.kind==='event'?B.item:B.show}
+handlers.book=d=>{const e=DB.events.find(x=>x.id===d.id);if(!e)return;B={kind:'event',item:e,show:null,qty:1,name:'',email:'',method:'card',step:1,err:'',pay:{},otpTry:0};renderBook()};
+handlers.shows=d=>{
+  const m=DB.movies.find(x=>x.id===d.id);if(!m)return;
+  const sh=DB.showtimes.filter(s=>s.movieId===m.id&&upcoming(s.time)&&remaining(s)>0).map(s=>({s,d:dist(s)}));
+  const g={};sh.forEach(x=>{const k=x.s.cinema;(g[k]=g[k]||{d:x.d,list:[]}).list.push(x.s)});
+  const rows=Object.entries(g).sort((a,b)=>a[1].d-b[1].d).slice(0,8).map(([c,v])=>`<div class="sum"><div class="r"><b>${esc(c)}</b><span class="meta">${fmtKm(v.d)} away</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${v.list.sort((a,b)=>a.time.localeCompare(b.time)).map(s=>`<button class="chip" data-act="bookshow" data-id="${s.id}">${fmtWhen(s.time)} · ${inr(s.price)}</button>`).join('')}</div></div>`).join('');
+  openModal(`<h2>${esc(m.emoji)} ${esc(m.title)}</h2><p class="meta">${esc(m.genre)} · ${esc(m.lang)} · ${esc(m.rating)} · ${Math.floor(m.duration/60)}h ${m.duration%60}m</p><p style="font-size:14px">${esc(m.desc)}</p><h3 style="font-size:14px;margin:14px 0 0;color:var(--muted)">Pick a show (nearest cinemas first)</h3>${rows||'<div class="empty">No upcoming shows.</div>'}<div class="actions"><button class="btn ghost" data-act="closeModal">Close</button></div>`,'wide');
+};
+handlers.bookshow=d=>{const s=DB.showtimes.find(x=>x.id===d.id);const m=s&&DB.movies.find(x=>x.id===s.movieId);if(!m)return;B={kind:'show',item:m,show:s,qty:1,name:'',email:'',method:'card',step:1,err:'',pay:{},otpTry:0};renderBook()};
+function stepper(){const n=['Choose','Pay','Verify','Ticket'];return `<div class="steps">${n.map((x,i)=>`<span class="${B.step===i+1?'on':B.step>i+1?'done':''}">${i+1}. ${x}</span>`).join('')}</div>`}
+function bookTitle(){return B.kind==='event'?B.item.title:B.item.title+' · '+B.show.cinema}
+function bookWhen(){return B.kind==='event'?B.item.start:B.show.time}
+function bookVenue(){return B.kind==='event'?B.item.venue+', '+B.item.city:B.show.cinema}
+function renderBook(){
+  lockModal=false;
+  const total=unitPrice()*B.qty,left=remaining(stock());
+  let body='';
+  if(B.step===1){
+    body=`<div class="sum"><div class="r"><b>${esc(bookTitle())}</b></div><div class="r"><span class="meta">📅 ${fmtWhen(bookWhen())}</span></div><div class="r"><span class="meta">📍 ${esc(bookVenue())}</span></div></div>
+    <div class="field"><label>Tickets (${left} available)</label><div class="qty"><button data-act="qty" data-d="-1" aria-label="Fewer">−</button><b id="q">${B.qty}</b><button data-act="qty" data-d="1" aria-label="More">+</button><span class="meta" style="margin-left:auto">${inr(unitPrice())} each</span></div></div>
+    <div class="two"><div class="field"><label>Full name</label><input id="bn" value="${esc(B.name)}" autocomplete="name"></div><div class="field"><label>Email</label><input id="be" type="email" value="${esc(B.email)}" autocomplete="email"></div></div>
+    <div class="sum"><div class="r t"><span>Total</span><span>${inr(total)}</span></div></div><div class="err">${esc(B.err)}</div>
+    <div class="actions"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn primary" data-act="toPay">${total?'Continue to pay':'Confirm free ticket'}</button></div>`;
+  }else if(B.step===2){
+    const p=B.pay,m=B.method;
+    body=`<div class="sum"><div class="r"><span>${esc(bookTitle())} × ${B.qty}</span><b>${inr(total)}</b></div></div>
+    <div class="mtabs">${[['card','💳 Card'],['upi','📲 UPI'],['nb','🏦 Net banking']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="method" data-m="${k}">${l}</button>`).join('')}</div>
+    <form id="payf" autocomplete="off">
+    ${m==='card'?`<div class="field"><label>Card number</label><input id="cn" inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="23" value="${esc(p.cn||'')}"></div>
+      <div class="field"><label>Name on card</label><input id="cname" value="${esc(p.cname||B.name)}"></div>
+      <div class="two"><div class="field"><label>Expiry (MM/YY)</label><input id="cx" placeholder="12/29" maxlength="5" value="${esc(p.cx||'')}"></div><div class="field"><label>CVV</label><input id="cv" type="password" inputmode="numeric" maxlength="4" value="${esc(p.cv||'')}"></div></div>
+      <div class="hint">Test mode · success: 4242 4242 4242 4242 · declined: 4000 0000 0000 0002 · low funds: 4000 0000 0000 9995</div>`:''}
+    ${m==='upi'?`<div class="field"><label>UPI ID</label><input id="upi" placeholder="name@bank" value="${esc(p.upi||'')}"></div><div class="hint">Test mode · any valid ID works · fail@upi simulates a declined request</div>`:''}
+    ${m==='nb'?`<div class="field"><label>Choose your bank</label><select id="bank">${BANKS.map(b=>`<option ${p.bank===b?'selected':''}>${b}</option>`).join('')}</select></div><div class="hint">Test mode · you will not be redirected anywhere</div>`:''}
+    <div class="err" id="perr">${esc(B.err)}</div>
+    <div class="actions"><button type="button" class="btn ghost" data-act="back">Back</button><button class="btn primary">Pay ${inr(total)}</button></div></form>
+    <div class="hint" style="text-align:center">🔒 Test mode: no real money moves.</div>`;
+  }else if(B.step==='proc'){
+    body=`<div class="spin"></div><p style="text-align:center" class="meta">${B.procText||'Processing payment…'}</p>`;
+  }else if(B.step===3){
+    body=`<p style="font-size:14px">For your security, enter the 6-digit OTP sent to your phone.</p><form id="otpf"><div class="field"><input id="otp" class="otp" inputmode="numeric" maxlength="6" placeholder="••••••" autofocus></div><div class="hint">Test mode · OTP is <b>123456</b></div><div class="err" id="oerr">${esc(B.err)}</div>
+    <div class="actions"><button type="button" class="btn ghost" data-act="resend">Resend OTP</button><button class="btn primary">Verify &amp; pay</button></div></form>`;
+  }else if(B.step===4){
+    body=`<div class="ok" style="text-align:center;font-weight:700;margin-bottom:12px">✓ ${B.order.amount?'Payment successful':'Ticket confirmed'}</div>${ticketHtml(B.order)}
+    <div class="sum" style="margin-top:14px"><div class="r"><span>Paid</span><b>${inr(B.order.amount)}</b></div><div class="r"><span>Method</span><span>${esc(B.order.method)}</span></div><div class="r"><span>Receipt sent to</span><span>${esc(B.order.email)}</span></div></div>
+    <div class="actions"><button class="btn ghost" onclick="window.print()">Print</button><a class="btn ghost" href="#/tickets" style="text-decoration:none" data-act="closeModal">My tickets</a><button class="btn primary" data-act="closeModal">Done</button></div>`;
+  }
+  const head=stepper();
+  setModal(`<h2>${B.step===4?'Your e-ticket':'Book tickets'}</h2>${B.step==='proc'?stepperProc():head}${body}`);
+  if(B.step===2){const pf=$('#payf');pf.onsubmit=e=>{e.preventDefault();submitPay()};const cn=$('#cn');if(cn)cn.oninput=()=>{const v=cn.value.replace(/\D/g,'').slice(0,19);cn.value=v.replace(/(.{4})/g,'$1 ').trim()};const cx=$('#cx');if(cx)cx.oninput=()=>{let v=cx.value.replace(/\D/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);cx.value=v}}
+  if(B.step===3){$('#otpf').onsubmit=e=>{e.preventDefault();verifyOtp()};setTimeout(()=>{const o=$('#otp');o&&o.focus()},50)}
+  if(B.step==='proc')lockModal=true;
+}
+function stepperProc(){const old=B.step;B.step=B.procStep||2;const s=stepper();B.step=old;return s}
+function readStep1(){const n=$('#bn'),e=$('#be');if(n){B.name=n.value.trim();B.email=e.value.trim()}}
+handlers.qty=d=>{readStep1();const mx=Math.min(8,remaining(stock()));B.qty=Math.max(1,Math.min(mx,B.qty+ +d.d));B.err='';renderBook()};
+handlers.toPay=()=>{
+  readStep1();B.err='';
+  if(B.name.length<2)B.err='Please enter your full name.';
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(B.email))B.err='Please enter a valid email address.';
+  else if(B.qty>remaining(stock()))B.err='Only '+remaining(stock())+' tickets left.';
+  if(B.err)return renderBook();
+  if(unitPrice()*B.qty===0){B.method='Free';return finishOrder()}
+  B.step=2;renderBook();
+};
+handlers.back=()=>{B.step=1;B.err='';renderBook()};
+handlers.method=d=>{B.method=d.m;B.err='';renderBook()};
+const luhn=s=>{let sum=0,alt=false;for(let i=s.length-1;i>=0;i--){let n=+s[i];if(alt){n*=2;if(n>9)n-=9}sum+=n;alt=!alt}return sum%10===0};
+function submitPay(){
+  const m=B.method;B.err='';let fail='';
+  if(m==='card'){
+    const cn=$('#cn').value.replace(/\s/g,''),cx=$('#cx').value,cv=$('#cv').value,cname=$('#cname').value.trim();
+    B.pay={cn:$('#cn').value,cx,cv,cname};
+    const mm=+cx.slice(0,2),yy=+cx.slice(3,5),now=new Date();
+    if(!/^\d{13,19}$/.test(cn)||!luhn(cn))B.err='That card number is not valid. Please check and retry.';
+    else if(!/^\d\d\/\d\d$/.test(cx)||mm<1||mm>12)B.err='Enter the expiry as MM/YY.';
+    else if(2000+yy<now.getFullYear()||(2000+yy===now.getFullYear()&&mm<now.getMonth()+1))B.err='This card has expired.';
+    else if(!/^\d{3,4}$/.test(cv))B.err='Enter the 3 or 4 digit CVV.';
+    else if(cname.length<2)B.err='Enter the name on the card.';
+    else if(cn==='4000000000000002')fail='Your card was declined by the bank. Try another card or payment method.';
+    else if(cn==='4000000000009995')fail='Insufficient funds on this card.';
+  }else if(m==='upi'){
+    const u=$('#upi').value.trim();B.pay={upi:u};
+    if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(u))B.err='Enter a valid UPI ID like name@bank.';
+    else if(u.toLowerCase().startsWith('fail@'))fail='The UPI request was declined or timed out. Please try again.';
+  }else{
+    const b=$('#bank').value;B.pay={bank:b};
+    if(b.startsWith('Test Bank'))fail='This bank is not responding right now. Please try another bank or method.';
+  }
+  if(B.err)return renderBook();
+  B.step='proc';B.procStep=2;B.procText='Contacting your bank…';renderBook();
+  setTimeout(()=>{lockModal=false;
+    if(fail){B.step=2;B.err=fail;renderBook()}
+    else{B.step=3;B.otpTry=0;B.err='';renderBook()}
+  },1300);
+}
+function verifyOtp(){
+  const v=$('#otp').value.trim();
+  if(v==='123456'){B.step='proc';B.procStep=3;B.procText='Confirming your booking…';renderBook();setTimeout(()=>{lockModal=false;finishOrder()},800);return}
+  B.otpTry++;
+  if(B.otpTry>=3){B.step=2;B.err='Too many wrong OTP attempts. Payment cancelled. Please try again.';return renderBook()}
+  B.err=`Incorrect OTP. ${3-B.otpTry} attempt${3-B.otpTry===1?'':'s'} left.`;renderBook();
+}
+handlers.resend=()=>toast('A new OTP was sent (test OTP: 123456)');
+function finishOrder(){
+  const st=stock();
+  if(remaining(st)<B.qty){B.step=1;B.err='Sorry, those seats were just taken. You were not charged.';return renderBook()}
+  st.sold+=B.qty;
+  const methodName={card:'Card',upi:'UPI',nb:'Net banking',Free:'Free'}[B.method]||B.method;
+  const o={id:uid('o'),code:code8(),kind:B.kind,itemId:B.kind==='event'?B.item.id:B.show.id,title:bookTitle(),venue:bookVenue(),when:bookWhen(),qty:B.qty,amount:unitPrice()*B.qty,method:methodName,status:'CONFIRMED',checkedIn:false,created:new Date().toISOString(),name:B.name,email:B.email,client:CLIENT};
+  DB.orders.push(o);save();B.order=o;B.step=4;renderBook();
+  const h=$('header.top');if(h)h.outerHTML=header(location.hash.startsWith('#/tickets')?'tickets':'home');
+}
+function ticketHtml(o){
+  const st=o.status==='CANCELLED'?['st-x','CANCELLED · REFUNDED']:o.checkedIn?['st-used','CHECKED IN']:['st-ok','VALID'];
+  return `<div class="ticket"><div class="th"><h3>${esc(o.title)}</h3><p>📅 ${fmtWhen(o.when)}</p><p>📍 ${esc(o.venue)}</p></div>
+  <div class="tb">${qrSvg(`EVENTBUDDY|${o.code}|${o.qty}`,190)}<div class="code">${o.code}</div>
+  <div class="row"><span>Name</span><b>${esc(o.name)}</b></div><div class="row"><span>Admits</span><b>${o.qty}</b></div><div class="stamp ${st[0]}">${st[1]}</div></div></div>`;
+}
+
+/* ================= MY TICKETS ================= */
+function renderTickets(){
+  const os=myOrders();
+  $('#app').innerHTML=header('tickets')+`<main><h1 style="font-family:var(--serif);margin:0 0 4px">My tickets</h1><p class="meta" style="margin:0 0 18px">Show the QR code at the gate. Changed your mind? Cancel here and the seats are released and refunded.</p>
+  <div class="orders">${os.length?os.map(o=>{const can=o.status==='CONFIRMED'&&!o.checkedIn&&upcoming(o.when);
+   const s=o.status==='CANCELLED'?['s-x','Cancelled · refunded']:o.checkedIn?['s-u','Checked in']:upcoming(o.when)?['s-ok','Confirmed']:['s-u','Past'];
+   return `<div class="order"><div class="info"><h3>${esc(o.title)}</h3><p class="meta">${fmtWhen(o.when)} · ${esc(o.venue)}</p><p class="meta">${o.qty} ticket${o.qty>1?'s':''} · ${inr(o.amount)} · ${o.code}</p></div>
+   <span class="stat ${s[0]}" style="${s[0]==='s-ok'?'background:#d9f7e9;color:#0b7a4a':s[0]==='s-x'?'background:#ffe0e0;color:#b32a2a':'background:#fff1d1;color:#8a5a00'}">${s[1]}</span>
+   <button class="btn sm amber" data-act="viewT" data-id="${o.id}">View ticket</button>${can?`<button class="btn sm danger" data-act="cancelAsk" data-id="${o.id}">Cancel</button>`:''}</div>`}).join(''):`<div class="empty">No tickets yet. <a href="#/" style="color:var(--amber)">Find something to go to →</a></div>`}</div></main>`;
+}
+handlers.viewT=d=>{const o=DB.orders.find(x=>x.id===d.id);if(o)openModal(`<h2>Your e-ticket</h2><div style="height:12px"></div>${ticketHtml(o)}<div class="actions"><button class="btn ghost" onclick="window.print()">Print</button><button class="btn primary" data-act="closeModal">Close</button></div>`)};
+handlers.cancelAsk=d=>{const o=DB.orders.find(x=>x.id===d.id);if(o)openModal(`<h2>Cancel this booking?</h2><p style="font-size:14px">${esc(o.title)} · ${o.qty} ticket${o.qty>1?'s':''}. The seats will be released and <b>${inr(o.amount)}</b> refunded to your ${esc(o.method)} (test mode).</p><div class="actions"><button class="btn ghost" data-act="closeModal">Keep it</button><button class="btn primary" data-act="cancelDo" data-id="${o.id}">Yes, cancel &amp; refund</button></div>`)};
+function cancelOrder(o){
+  if(o.status!=='CONFIRMED'||o.checkedIn)return false;
+  o.status='CANCELLED';o.refund=o.amount;
+  const st=o.kind==='event'?DB.events.find(e=>e.id===o.itemId):DB.showtimes.find(s=>s.id===o.itemId);
+  if(st)st.sold=Math.max(0,st.sold-o.qty);
+  save();return true;
+}
+handlers.cancelDo=d=>{const o=DB.orders.find(x=>x.id===d.id);if(o&&cancelOrder(o)){closeModal();toast('Cancelled. '+inr(o.amount)+' refunded.');route()}};
+
+/* ================= ADMIN ================= */
+const ADM=[['dashboard','📊 Dashboard'],['events','🎟️ Events'],['movies','🎬 Movies'],['showtimes','🕒 Showtimes'],['orders','🧾 Orders'],['checkin','✅ Check-in'],['data','🔌 Data & settings']];
+function renderAdmin(sec){
+  if(!isAdmin()){
+    $('#app').innerHTML=`<div class="login"><form class="box" id="lf"><div class="logo" style="margin-bottom:14px"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2.5 2.5 0 0 0 0-5V7z" fill="#ffb43a"/></svg></span><b>EventBuddy Admin</b></div>
+    <div class="field"><label>Admin PIN</label><input id="pin" type="password" autofocus></div><div class="err" id="lerr"></div>
+    <button class="btn primary" style="width:100%">Sign in</button><p class="hint">Demo PIN: <b>${esc(DB.settings.pin)==='admin123'?'admin123':'(the one you set)'}</b> · change it under Data &amp; settings.</p><p class="hint"><a href="#/">← Back to app</a></p></form></div>`;
+    $('#lf').onsubmit=e=>{e.preventDefault();if($('#pin').value===DB.settings.pin){setAdmin(true);renderAdmin(sec)}else $('#lerr').textContent='Wrong PIN.'};
+    return;
+  }
+  const fn={dashboard:admDash,events:admEvents,movies:admMovies,showtimes:admShows,orders:admOrders,checkin:admCheckin,data:admData}[sec]||admDash;
+  $('#app').innerHTML=`<div class="admin"><aside><div class="brand">EventBuddy <small>Admin</small></div>${ADM.map(([k,l])=>`<a href="#/admin/${k}" class="${k===sec?'on':''}">${l}</a>`).join('')}<div class="sp"></div><a href="#/">← View app</a><a href="#" data-act="logout">Log out</a></aside><div class="content" id="adm"></div></div>`;
+  fn();
+}
+handlers.logout=()=>{setAdmin(false);location.hash='#/'};
+const A=()=>$('#adm');
+const sold$=()=>DB.orders.filter(o=>o.status==='CONFIRMED');
+function admDash(){
+  const ok=sold$(),rev=ok.reduce((s,o)=>s+o.amount,0),tix=ok.reduce((s,o)=>s+o.qty,0);
+  const can=DB.orders.filter(o=>o.status==='CANCELLED'),ref=can.reduce((s,o)=>s+(o.refund||0),0);
+  const up=DB.events.filter(e=>upcoming(e.start)).length,ins=ok.filter(o=>o.checkedIn).reduce((s,o)=>s+o.qty,0);
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);d.setHours(0,0,0,0);days.push({d,v:0})}
+  ok.forEach(o=>{const c=new Date(o.created);c.setHours(0,0,0,0);const x=days.find(z=>z.d.getTime()===c.getTime());if(x)x.v+=o.amount});
+  const mx=Math.max(1,...days.map(x=>x.v));
+  const chart=`<svg viewBox="0 0 420 150" width="100%" role="img" aria-label="Revenue last 7 days">${days.map((x,i)=>{const h=x.v/mx*100;return `<rect x="${i*60+14}" y="${112-h}" width="32" height="${h}" rx="5" fill="#6c4cf5"/><text x="${i*60+30}" y="130" text-anchor="middle" font-size="11" fill="#6d68a0">${x.d.toLocaleDateString('en-IN',{weekday:'short'})}</text>${x.v?`<text x="${i*60+30}" y="${106-h}" text-anchor="middle" font-size="10" fill="#2a2370">${x.v}</text>`:''}`}).join('')}</svg>`;
+  const by={};ok.forEach(o=>{const k=o.title;(by[k]=by[k]||{q:0,r:0}).q+=o.qty;by[k].r+=o.amount});
+  const top=Object.entries(by).sort((a,b)=>b[1].r-a[1].r).slice(0,5);
+  A().innerHTML=`<h1>Dashboard</h1><p class="lead">Everything in one place: sales, events and check-ins.</p>
+  <div class="kpis">${[[inr(rev)||'₹0','Revenue'],[tix,'Tickets sold'],[ok.length,'Orders'],[up,'Upcoming events'],[ins,'Checked in'],[can.length+' · '+(ref?inr(ref):'₹0'),'Cancelled · refunded']].map(([a,b])=>`<div class="kpi"><b>${a==='Free'?'₹0':a}</b><span>${b}</span></div>`).join('')}</div>
+  <div class="two-col"><div class="panel"><h3>Revenue, last 7 days (₹)</h3>${chart}</div>
+  <div class="panel"><h3>Top by revenue</h3><div class="tw"><table><tr><th>Title</th><th>Tickets</th><th>Revenue</th></tr>${top.map(([t,v])=>`<tr><td>${esc(t)}</td><td>${v.q}</td><td>${inr(v.r)}</td></tr>`).join('')||'<tr><td colspan=3>No sales yet</td></tr>'}</table></div></div></div>
+  <div class="panel"><h3>Recent orders</h3>${ordersTable(DB.orders.slice().sort((a,b)=>b.created.localeCompare(a.created)).slice(0,6),false)}</div>`;
+}
+function ordersTable(list,acts=true){
+  return `<div class="tw"><table><tr><th>Code</th><th>Item</th><th>Buyer</th><th>Qty</th><th>Amount</th><th>Method</th><th>Status</th>${acts?'<th></th>':''}</tr>${list.map(o=>`<tr><td><code>${o.code}</code></td><td>${esc(o.title)}</td><td>${esc(o.name)}<br><span style="color:#6d68a0;font-size:12px">${esc(o.email)}</span></td><td>${o.qty}</td><td>${inr(o.amount)}</td><td>${esc(o.method)}</td>
+  <td><span class="tag2 ${o.status==='CANCELLED'?'s-x':o.checkedIn?'s-u':'s-ok'}">${o.status==='CANCELLED'?'Cancelled':o.checkedIn?'Checked in':'Confirmed'}</span></td>
+  ${acts?`<td style="white-space:nowrap">${o.status==='CONFIRMED'&&!o.checkedIn?`<button class="btn sm" data-act="admCheck" data-code="${o.code}">Check in</button> <button class="btn sm danger" data-act="admCancel" data-id="${o.id}">Cancel &amp; refund</button>`:''}</td>`:''}</tr>`).join('')||`<tr><td colspan="8" style="color:#6d68a0">No orders.</td></tr>`}</table></div>`;
+}
+/* generic form */
+function fieldHtml(f,v){
+  const val=v??f.def??'';const id='f_'+f.name,req=f.required?'required':'';
+  let inp;
+  if(f.type==='select')inp=`<select id="${id}" name="${f.name}" ${req} ${f.chg?`data-chg="${f.chg}"`:''}>${f.options.map(o=>{const[ov,ol]=Array.isArray(o)?o:[o,o];return `<option value="${esc(ov)}" ${String(ov)===String(val)?'selected':''}>${esc(ol)}</option>`}).join('')}</select>`;
+  else if(f.type==='textarea')inp=`<textarea id="${id}" name="${f.name}" rows="3" ${req}>${esc(val)}</textarea>`;
+  else inp=`<input id="${id}" name="${f.name}" type="${f.type==='datetime'?'datetime-local':f.type||'text'}" ${f.step?`step="${f.step}"`:''} ${f.min!=null?`min="${f.min}"`:''} ${req} value="${esc(f.type==='datetime'&&val?toLocalInput(val):val)}" ${f.ph?`placeholder="${esc(f.ph)}"`:''}>`;
+  return `<div class="field ${f.full?'full':''}"><label>${f.label}${f.required?' *':''}</label>${inp}</div>`;
+}
+function formModal({title,fields,values={},onSave,submit='Save'}){
+  openModal(`<form id="gf"><h2>${title}</h2><div style="height:12px"></div><div class="fgrid">${fields.map(f=>fieldHtml(f,values[f.name])).join('')}</div><div class="err" id="ferr"></div><div class="actions"><button type="button" class="btn ghost" style="background:none;color:var(--text);border-color:var(--line)" data-act="closeModal">Cancel</button><button class="btn primary">${submit}</button></div></form>`,'wide');
+  $('#gf').onsubmit=e=>{e.preventDefault();const v={};for(const f of fields){const el=e.target.elements[f.name];let x=el.value.trim();if(f.type==='number')x=x===''?null:+x;if(f.type==='datetime'&&x)x=new Date(x).toISOString();v[f.name]=x}
+    const er=onSave(v);if(er)$('#ferr').textContent=er;else{closeModal();route()}};
+}
+handlers.cityfill=(d,a)=>{const c=CITIES[a.value];const f=$('#gf');if(c&&f){f.elements.lat.value=(c[0]+(Math.random()-.5)*.05).toFixed(4);f.elements.lng.value=(c[1]+(Math.random()-.5)*.05).toFixed(4)}};
+const cityOpts=Object.keys(CITIES);
+function nextEve(){return day0(1,18,0)}
+/* events */
+function admEvents(){
+  A().innerHTML=`<h1>Events</h1><p class="lead">Add events here and they appear in the app straight away.</p>
+  <div class="tools"><button class="btn primary" data-act="evNew">+ Add event</button></div>
+  <div class="panel tw"><table><tr><th>Title</th><th>Category</th><th>When</th><th>Where</th><th>Price</th><th>Sold</th><th></th></tr>${DB.events.slice().sort((a,b)=>a.start.localeCompare(b.start)).map(e=>`<tr><td><b>${esc(e.title)}</b>${upcoming(e.start)?'':' <span class="tag2 s-u">Past</span>'}</td><td><span class="tag2">${esc(e.category)}</span></td><td>${fmtWhen(e.start)}</td><td>${esc(e.venue)}, ${esc(e.city)}</td><td>${inr(e.price)}</td><td>${e.sold}/${e.capacity}</td><td style="white-space:nowrap"><button class="btn sm" data-act="evEdit" data-id="${e.id}">Edit</button> <button class="btn sm danger" data-act="evDel" data-id="${e.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan=7>No events yet.</td></tr>'}</table></div>`;
+}
+function evFields(){return[
+  {name:'title',label:'Title',required:true,full:true},
+  {name:'category',label:'Category',type:'select',options:CATS},
+  {name:'start',label:'Date & time',type:'datetime',required:true},
+  {name:'venue',label:'Venue',required:true},
+  {name:'city',label:'City',type:'select',options:cityOpts,chg:'cityfill'},
+  {name:'price',label:'Ticket price (₹, 0 = free)',type:'number',min:0,required:true},
+  {name:'capacity',label:'Total seats',type:'number',min:1,required:true},
+  {name:'lat',label:'Latitude',type:'number',step:'any',required:true},
+  {name:'lng',label:'Longitude',type:'number',step:'any',required:true},
+  {name:'emoji',label:'Emoji icon',ph:'🎵'},
+  {name:'image',label:'Poster image URL (optional)',ph:'https://…'},
+  {name:'desc',label:'Description',type:'textarea',full:true}]}
+function saveEvent(e,v){
+  if(v.price<0)return 'Price cannot be negative.';
+  if(e&&v.capacity<e.sold)return `Capacity cannot be below tickets already sold (${e.sold}).`;
+  if(v.lat<-90||v.lat>90||v.lng<-180||v.lng>180)return 'Latitude/longitude out of range.';
+  if(e)Object.assign(e,v);else DB.events.push({id:uid('e'),sold:0,...v});
+  save();
+}
+handlers.evNew=()=>{const c=CITIES.Hyderabad;formModal({title:'Add event',fields:evFields(),values:{category:'Music',city:'Hyderabad',start:nextEve(),price:0,capacity:100,lat:c[0],lng:c[1],emoji:'🎟️'},onSave:v=>saveEvent(null,v),submit:'Add event'})};
+handlers.evEdit=d=>{const e=DB.events.find(x=>x.id===d.id);formModal({title:'Edit event',fields:evFields(),values:e,onSave:v=>saveEvent(e,v)})};
+handlers.evDel=d=>{const e=DB.events.find(x=>x.id===d.id);if(!e)return;const act=DB.orders.filter(o=>o.kind==='event'&&o.itemId===e.id&&o.status==='CONFIRMED').length;
+  openModal(`<h2 style="color:#fff">Delete “${esc(e.title)}”?</h2><p style="font-size:14px">${act?`It has ${act} confirmed order(s). They will be cancelled and refunded.`:'This cannot be undone.'}</p><div class="actions"><button class="btn ghost" style="background:none;color:var(--text);border-color:var(--line)" data-act="closeModal">Keep</button><button class="btn primary" data-act="evDelOk" data-id="${e.id}">Delete</button></div>`)};
+handlers.evDelOk=d=>{DB.orders.filter(o=>o.kind==='event'&&o.itemId===d.id).forEach(cancelOrder);DB.events=DB.events.filter(e=>e.id!==d.id);save();closeModal();route();toast('Event deleted')};
+/* movies */
+function admMovies(){
+  A().innerHTML=`<h1>Movies</h1><p class="lead">Add a movie, then add showtimes for it under Showtimes.</p><div class="tools"><button class="btn primary" data-act="mvNew">+ Add movie</button></div>
+  <div class="panel tw"><table><tr><th></th><th>Title</th><th>Genre</th><th>Language</th><th>Rating</th><th>Length</th><th>Shows</th><th></th></tr>${DB.movies.map(m=>`<tr><td style="font-size:22px">${esc(m.emoji||'🎬')}</td><td><b>${esc(m.title)}</b></td><td>${esc(m.genre)}</td><td>${esc(m.lang)}</td><td>${esc(m.rating)}</td><td>${m.duration} min</td><td>${DB.showtimes.filter(s=>s.movieId===m.id&&upcoming(s.time)).length}</td><td style="white-space:nowrap"><button class="btn sm" data-act="mvEdit" data-id="${m.id}">Edit</button> <button class="btn sm danger" data-act="mvDel" data-id="${m.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan=8>No movies.</td></tr>'}</table></div>`;
+}
+const mvFields=[{name:'title',label:'Title',required:true,full:true},{name:'genre',label:'Genre',required:true},{name:'lang',label:'Language',required:true},{name:'duration',label:'Length (minutes)',type:'number',min:1,required:true},{name:'rating',label:'Rating',type:'select',options:['U','UA','A']},{name:'emoji',label:'Emoji icon',ph:'🎬'},{name:'poster',label:'Poster image URL (optional)',full:true},{name:'desc',label:'Synopsis',type:'textarea',full:true}];
+handlers.mvNew=()=>formModal({title:'Add movie',fields:mvFields,values:{rating:'UA',duration:120,emoji:'🎬'},onSave:v=>{DB.movies.push({id:uid('m'),...v});save()},submit:'Add movie'});
+handlers.mvEdit=d=>{const m=DB.movies.find(x=>x.id===d.id);formModal({title:'Edit movie',fields:mvFields,values:m,onSave:v=>{Object.assign(m,v);save()}})};
+handlers.mvDel=d=>{const m=DB.movies.find(x=>x.id===d.id);if(!m)return;openModal(`<h2 style="color:#fff">Delete “${esc(m.title)}”?</h2><p style="font-size:14px">Its showtimes are removed and confirmed bookings are cancelled and refunded.</p><div class="actions"><button class="btn ghost" style="background:none;color:var(--text);border-color:var(--line)" data-act="closeModal">Keep</button><button class="btn primary" data-act="mvDelOk" data-id="${m.id}">Delete</button></div>`)};
+handlers.mvDelOk=d=>{const ids=DB.showtimes.filter(s=>s.movieId===d.id).map(s=>s.id);DB.orders.filter(o=>o.kind==='show'&&ids.includes(o.itemId)).forEach(cancelOrder);DB.showtimes=DB.showtimes.filter(s=>s.movieId!==d.id);DB.movies=DB.movies.filter(m=>m.id!==d.id);save();closeModal();route();toast('Movie deleted')};
+/* showtimes */
+let SF='';
+function admShows(){
+  const list=DB.showtimes.filter(s=>!SF||s.movieId===SF).sort((a,b)=>a.time.localeCompare(b.time));
+  A().innerHTML=`<h1>Cinema showtimes</h1><p class="lead">Add showtimes so people near that cinema can book.</p>
+  <div class="tools"><button class="btn primary" data-act="shNew">+ Add showtime</button><select class="in" data-chg="shFilter"><option value="">All movies</option>${DB.movies.map(m=>`<option value="${m.id}" ${SF===m.id?'selected':''}>${esc(m.title)}</option>`).join('')}</select><span style="color:#6d68a0;font-size:13px">${list.length} showtimes</span></div>
+  <div class="panel tw"><table><tr><th>Movie</th><th>Cinema</th><th>City</th><th>Show time</th><th>Price</th><th>Sold</th><th></th></tr>${list.slice(0,150).map(s=>{const m=DB.movies.find(x=>x.id===s.movieId);return `<tr><td><b>${esc(m?m.title:'?')}</b></td><td>${esc(s.cinema)}</td><td>${esc(s.city)}</td><td>${fmtWhen(s.time)}${upcoming(s.time)?'':' <span class="tag2 s-u">Past</span>'}</td><td>${inr(s.price)}</td><td>${s.sold}/${s.capacity}</td><td style="white-space:nowrap"><button class="btn sm" data-act="shEdit" data-id="${s.id}">Edit</button> <button class="btn sm danger" data-act="shDel" data-id="${s.id}">Delete</button></td></tr>`}).join('')||'<tr><td colspan=7>No showtimes.</td></tr>'}</table></div>`;
+}
+handlers.shFilter=(d,a)=>{SF=a.value;admShows()};
+const shFields=()=>[{name:'movieId',label:'Movie',type:'select',options:DB.movies.map(m=>[m.id,m.title])},{name:'cinema',label:'Cinema name',required:true},{name:'city',label:'City',type:'select',options:cityOpts,chg:'cityfill'},{name:'time',label:'Show time',type:'datetime',required:true},{name:'price',label:'Ticket price (₹)',type:'number',min:1,required:true},{name:'capacity',label:'Seats',type:'number',min:1,required:true},{name:'lat',label:'Latitude',type:'number',step:'any',required:true},{name:'lng',label:'Longitude',type:'number',step:'any',required:true}];
+function saveShow(s,v){if(!v.movieId)return 'Add a movie first.';if(s&&v.capacity<s.sold)return `Seats cannot be below tickets sold (${s.sold}).`;if(s)Object.assign(s,v);else DB.showtimes.push({id:uid('s'),sold:0,...v});save()}
+handlers.shNew=()=>{if(!DB.movies.length){toast('Add a movie first');return}const c=CITIES.Hyderabad;formModal({title:'Add showtime',fields:shFields(),values:{movieId:SF||DB.movies[0].id,city:'Hyderabad',time:day0(1,19,0),price:200,capacity:100,lat:c[0],lng:c[1]},onSave:v=>saveShow(null,v),submit:'Add showtime'})};
+handlers.shEdit=d=>{const s=DB.showtimes.find(x=>x.id===d.id);formModal({title:'Edit showtime',fields:shFields(),values:s,onSave:v=>saveShow(s,v)})};
+handlers.shDel=d=>{const s=DB.showtimes.find(x=>x.id===d.id);if(!s)return;DB.orders.filter(o=>o.kind==='show'&&o.itemId===s.id).forEach(cancelOrder);DB.showtimes=DB.showtimes.filter(x=>x.id!==s.id);save();admShows();toast('Showtime deleted')};
+/* orders */
+let OQ='',OS='';
+function admOrders(){
+  const q=OQ.toLowerCase();
+  const list=DB.orders.filter(o=>(!OS||(OS==='CHECKED'?o.checkedIn:o.status===OS&&!o.checkedIn))&&(!q||(o.code+o.title+o.name+o.email).toLowerCase().includes(q))).sort((a,b)=>b.created.localeCompare(a.created));
+  A().innerHTML=`<h1>Orders</h1><p class="lead">Track tickets, cancel and refund, or check people in.</p>
+  <div class="tools"><input class="in" id="oq" placeholder="Search code, name, email, event…" value="${esc(OQ)}" style="min-width:240px"><select class="in" data-chg="oStatus"><option value="">All statuses</option><option value="CONFIRMED" ${OS==='CONFIRMED'?'selected':''}>Confirmed</option><option value="CHECKED" ${OS==='CHECKED'?'selected':''}>Checked in</option><option value="CANCELLED" ${OS==='CANCELLED'?'selected':''}>Cancelled</option></select><button class="btn" data-act="csv">⬇ Export CSV</button></div>
+  <div class="panel">${ordersTable(list)}</div>`;
+  const i=$('#oq');i.oninput=()=>{OQ=i.value;const p=i.selectionStart;admOrders();const n=$('#oq');n.focus();n.setSelectionRange(p,p)};
+}
+handlers.oStatus=(d,a)=>{OS=a.value;admOrders()};
+handlers.admCancel=d=>{const o=DB.orders.find(x=>x.id===d.id);if(o&&cancelOrder(o)){toast('Cancelled and refunded '+inr(o.amount));route()}};
+handlers.admCheck=d=>{const r=checkIn(d.code);toast(r.msg);route()};
+handlers.csv=()=>{
+  const rows=[['Code','Item','Name','Email','Qty','Amount','Method','Status','Checked in','Created']].concat(DB.orders.map(o=>[o.code,o.title,o.name,o.email,o.qty,o.amount,o.method,o.status,o.checkedIn?'yes':'no',o.created]));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  download('eventbuddy-orders.csv',csv,'text/csv');
+};
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* check-in */
+function checkIn(raw){
+  const m=String(raw).toUpperCase().match(/EB-[A-Z0-9]{8}/);
+  if(!m)return{kind:'bad',msg:'That does not look like a ticket code (EB-XXXXXXXX).'};
+  const o=DB.orders.find(x=>x.code===m[0]);
+  if(!o)return{kind:'bad',msg:'Ticket not found.'};
+  if(o.status==='CANCELLED')return{kind:'bad',msg:'Ticket was cancelled and refunded. Do not admit.',o};
+  if(o.checkedIn)return{kind:'warn',msg:'Already checked in. Do not admit again.',o};
+  o.checkedIn=true;o.checkedAt=new Date().toISOString();save();
+  return{kind:'good',msg:`Valid. Admit ${o.qty} · ${o.title}`,o};
+}
+let lastCheck=null;
+function admCheckin(){
+  const recent=DB.orders.filter(o=>o.checkedIn).sort((a,b)=>(b.checkedAt||'').localeCompare(a.checkedAt||'')).slice(0,8);
+  A().innerHTML=`<h1>Gate check-in</h1><p class="lead">Type or paste the ticket code shown under the guest's QR.</p>
+  <div class="panel"><form id="cf" class="tools" style="margin:0"><input class="in" id="cc" placeholder="EB-XXXXXXXX" style="flex:1;min-width:220px;text-transform:uppercase" autofocus><button class="btn primary">Check in</button></form>
+  ${lastCheck?`<div class="res ${lastCheck.kind}">${lastCheck.kind==='good'?'✓ ':lastCheck.kind==='warn'?'⚠ ':'✕ '}${esc(lastCheck.msg)}${lastCheck.o?`<div style="font-weight:400;font-size:13px;margin-top:4px">${esc(lastCheck.o.name)} · ${lastCheck.o.qty} ticket(s)</div>`:''}</div>`:''}</div>
+  <div class="panel"><h3>Recently checked in</h3>${ordersTable(recent,false)}</div>`;
+  $('#cf').onsubmit=e=>{e.preventDefault();lastCheck=checkIn($('#cc').value);admCheckin()};
+}
+/* data & settings */
+function admData(){
+  A().innerHTML=`<h1>Data &amp; settings</h1><p class="lead">Connect free live data, back up everything, or change the admin PIN.</p>
+  <div class="panel"><h3>Import live events from a URL</h3><p style="font-size:13.5px;color:#6d68a0;margin-top:0">Paste the address of any free JSON feed (a list of events). Fields understood: <code>title, category, venue, city, start, price, capacity, lat, lng, description, image</code>. The feed must allow browser access (CORS).</p>
+  <div class="tools"><input class="in" id="url" placeholder="https://example.com/events.json" style="flex:1;min-width:240px"><button class="btn primary" data-act="impUrl">Import</button></div><div id="impmsg" style="font-size:13.5px"></div></div>
+  <div class="panel"><h3>Import from pasted JSON</h3><textarea class="in" id="pj" rows="5" style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px" placeholder='[{"title":"Open Air Quiz","category":"Art","venue":"Central Park","city":"Pune","start":"2026-12-25T18:00","price":0,"capacity":80}]'></textarea><div class="tools" style="margin-top:10px"><button class="btn primary" data-act="impJson">Import events</button><span id="impmsg2" style="font-size:13.5px"></span></div></div>
+  <div class="two-col"><div class="panel"><h3>Backup</h3><div class="tools"><button class="btn" data-act="exp">⬇ Export all data (JSON)</button><label class="btn" style="cursor:pointer">⬆ Restore<input type="file" id="rf" accept=".json" class="hidden"></label></div></div>
+  <div class="panel"><h3>Admin PIN</h3><form id="pf" class="tools" style="margin:0"><input class="in" id="np" type="password" placeholder="New PIN (min 4)"><button class="btn primary">Update</button></form></div></div>
+  <div class="panel"><h3>Reset</h3><p style="font-size:13.5px;color:#6d68a0;margin-top:0">Restore the demo events, movies and orders. This wipes your changes.</p><button class="btn danger" data-act="reset">Reset to demo data</button></div>`;
+  $('#pf').onsubmit=e=>{e.preventDefault();const v=$('#np').value;if(v.length<4)return toast('PIN needs at least 4 characters');DB.settings.pin=v;save();toast('PIN updated');$('#np').value=''};
+  $('#rf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.events||!d.movies||!d.showtimes||!d.orders)throw 0;DB=d;DB.settings=DB.settings||{pin:'admin123'};save();toast('Backup restored');route()}catch(x){toast('That file is not an EventBuddy backup')}};r.readAsText(f)};
+}
+function mapRows(arr){
+  let ok=0,skip=0;
+  (Array.isArray(arr)?arr:arr.events||arr.data||arr.results||[]).forEach(r=>{
+    const title=r.title||r.name,startRaw=r.start||r.date||r.startDate||r.start_time,start=startRaw&&new Date(startRaw);
+    if(!title||!start||isNaN(start)){skip++;return}
+    const city=CITIES[r.city]?r.city:'Hyderabad',c=CITIES[city];
+    const cat=CATS.includes(r.category)?r.category:'Festival';
+    DB.events.push({id:uid('e'),title:String(title).slice(0,120),category:cat,city,venue:String(r.venue||r.location||'TBA').slice(0,120),lat:+(r.lat??r.latitude)||c[0],lng:+(r.lng??r.lon??r.longitude)||c[1],start:start.toISOString(),price:Math.max(0,+r.price||0),capacity:Math.max(1,+r.capacity||100),sold:0,emoji:r.emoji||CAT_STYLE[cat][2],image:/^https?:/.test(r.image||'')?r.image:'',desc:String(r.description||r.desc||'').slice(0,500)});ok++;
+  });
+  save();return{ok,skip};
+}
+handlers.impJson=()=>{try{const r=mapRows(JSON.parse($('#pj').value));$('#impmsg2').textContent=`Imported ${r.ok}, skipped ${r.skip}.`;$('#impmsg2').style.color=r.ok?'#0b7a4a':'#b32a2a'}catch(e){$('#impmsg2').textContent='That is not valid JSON.';$('#impmsg2').style.color='#b32a2a'}};
+handlers.impUrl=async()=>{const u=$('#url').value.trim(),m=$('#impmsg');if(!/^https?:\/\//.test(u)){m.textContent='Enter a full http(s) URL.';m.style.color='#b32a2a';return}
+  m.textContent='Fetching…';m.style.color='#6d68a0';try{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const x=mapRows(await r.json());m.textContent=`Imported ${x.ok} events, skipped ${x.skip}.`;m.style.color=x.ok?'#0b7a4a':'#b32a2a'}catch(e){m.textContent='Could not load that feed ('+e.message+'). It may block browser access or not be JSON.';m.style.color='#b32a2a'}};
+handlers.exp=()=>download('eventbuddy-backup.json',JSON.stringify(DB,null,2),'application/json');
+handlers.reset=()=>openModal(`<h2 style="color:#fff">Reset everything?</h2><p style="font-size:14px">All events, movies, showtimes and orders go back to the demo set.</p><div class="actions"><button class="btn ghost" style="background:none;color:var(--text);border-color:var(--line)" data-act="closeModal">Cancel</button><button class="btn primary" data-act="resetOk">Reset</button></div>`);
+handlers.resetOk=()=>{const pin=DB.settings.pin;DB=seed();DB.settings.pin=pin;save();closeModal();toast('Demo data restored');route()};
+
+route();
+</script>
+</body>
+</html>
